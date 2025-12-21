@@ -1,10 +1,21 @@
-.PHONY: bash migrate test
+.PHONY: bash test install queue
+
+DC = docker compose
+APP = app
 
 bash:
-	docker compose exec app bash
-
-migrate:
-	docker compose exec app php artisan migrate
+	$(DC) exec $(APP) bash
 
 test:
-	docker compose exec app php artisan test
+	$(DC) exec $(APP) php artisan test
+
+install:
+	test -f .env || cp .env.example .env
+	$(DC) exec $(APP) composer install
+	$(DC) exec $(APP) php artisan key:generate
+	$(DC) exec $(APP) php artisan migrate
+	$(DC) exec $(APP) sh -lc 'mkdir -p storage/logs storage/framework/{cache,sessions,views} bootstrap/cache'
+	$(DC) exec $(APP) chown -R www-data:www-data storage bootstrap/cache
+
+queue:
+	$(DC) up -d queue

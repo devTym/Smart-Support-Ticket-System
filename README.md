@@ -26,40 +26,14 @@ If you want to change ports — edit `docker-compose.yml`.
 docker compose up -d --build
 ```
 
-### Install Laravel dependencies (Composer)
+### Install dependencies + generate APP_KEY + run migrations
 ```bash
-docker compose exec app composer install
+make install
 ```
 
-### Create .env (if missing)
+### Queue worker
 ```bash
-cp .env.example .env
-```
-
-### Generate APP_KEY (required)
-```bash
-docker compose exec app php artisan key:generate
-```
-
-### Run migrations
-```bash
-docker compose exec app php artisan migrate
-```
-
-### (Optional) run queue worker (separate terminal):
-```bash
-docker compose up -d queue
-# or see logs:
-docker compose logs -f queue
-```
-
-### Env configuration (OpenAI)
-
-Add these variables to your .env file (each on its own line):
-```bash
-AI_DRIVER=openai
-OPENAI_API_KEY=sk-...your-key-here...
-OPENAI_MODEL=gpt-4o-mini
+make queue
 ```
 
 ---
@@ -87,12 +61,40 @@ curl "http://localhost:8088/api/tickets/1"
 
 ## Make commands
 
-### Enter container shell
+#### Enter container shell
 ```bash
 make bash
 ```
 
-### Run tests
+#### Run tests
 ```bash
 make test
+```
+
+#### Run queue worker
+```bash
+make queue
+```
+
+#### Install app (env + composer + key + migrate)
+```bash
+make install
+```
+
+---
+
+## Notes
+
+### Env configuration (OpenAI)
+
+Add these variables to your .env file (each on its own line):
+```env
+AI_DRIVER=openai
+OPENAI_API_KEY=sk-...your-key-here...
+OPENAI_MODEL=gpt-4o-mini
+```
+
+If you changed service name for DB in docker-compose.yml, ensure .env has:
+```env
+DB_HOST=ssts_db
 ```
